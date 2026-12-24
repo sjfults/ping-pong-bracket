@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "live": {
+      ".write": "root.child('secret/code').isString() && newData.child('bracket/epoch').isString() && newData.child('bracket/epoch').val() !== data.child('bracket/epoch').val() && newData.child('proof').val() === root.child('secret/code').val().toLowerCase() + ':' + newData.child('bracket/epoch').val()",
+      "proof": { ".validate": "newData.isString() && newData.val().length < 200" },
+      "$other": { ".validate": false },
+      "bracket": {
+        ".read": true,
+        "title": { ".write": "newData.isString()", ".validate": "newData.isString() && newData.val().length <= 60" },
+        "epoch": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "players": {
+          "$i": {
+            ".write": "newData.exists() || !root.child('live/bracket/draw').exists()",
+            ".validate": "$i.matches(/^([0-9]|[1-5][0-9]|6[0-3])$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          }
+        },
+        "draw": {
+          ".write": "!data.exists() && newData.exists()",
+          "$i": {
+            ".write": "data.val() === -1 && newData.isNumber() && newData.val() >= 0",
+            ".validate": "$i.matches(/^([0-9]|[1-5][0-9]|6[0-3])$/) && newData.isNumber() && newData.val() >= -1 && newData.val() < 64"
+          }
+        },
+        "wins": {
+          "$k": {
+            ".write": "root.child('live/bracket/draw').exists()",
+            ".validate": "$k.matches(/^[0-5]-[0-9][0-9]?$/) && newData.isNumber() && newData.val() >= 0 && newData.val() < 64"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
